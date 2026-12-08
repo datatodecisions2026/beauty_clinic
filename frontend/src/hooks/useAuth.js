@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "react-router-dom"
+import { useEffect } from "react"
 import api from "../lib/api"
 
 export function useMe() {
@@ -58,4 +59,17 @@ export function useLogout() {
     queryClient.clear()
     navigate("/login")
   }
+}
+
+// ── Access guard ─────────────────────────────────────────────────────────────
+export function useAdminGuard() {
+  const navigate = useNavigate()
+  const { data: user, isLoading, isError } = useMe()
+
+  useEffect(() => {
+    if (!isLoading && (!user || isError)) navigate("/login")
+  }, [isLoading, user, isError, navigate])
+
+  if (!isLoading && user && !user.is_staff && !user.is_superuser) return "forbidden"
+  return user
 }

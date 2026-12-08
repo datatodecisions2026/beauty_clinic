@@ -63,3 +63,25 @@ class Review(Base):
     date = Column(DateTime(timezone=True), server_default=func.now())
 
     user = relationship("User", back_populates="reviews")
+
+
+class Promo(Base):
+    """Marketing code: a campaign/promo, a gift voucher or a client's referral code.
+    Its QR points at /p/<code> on the site, which counts the scan and forwards to `target`."""
+    __tablename__ = "promos"
+
+    id = Column(Integer, primary_key=True, index=True)
+    kind = Column(String, nullable=False, default="promo")  # promo | gift | referral
+    code = Column(String, unique=True, index=True, nullable=False)
+    title = Column(String, nullable=False)
+    note = Column(String, nullable=True)  # message, gift recipient, or referring client's name
+    discount_type = Column(String, nullable=True)  # percent | amount | None
+    discount_value = Column(Numeric(10, 2), nullable=True)
+    target = Column(String, nullable=False, default="/")
+    starts_on = Column(Date, nullable=True)
+    ends_on = Column(Date, nullable=True)
+    max_uses = Column(Integer, nullable=True)
+    uses = Column(Integer, nullable=False, default=0)
+    scans = Column(Integer, nullable=False, default=0)
+    active = Column(Boolean, nullable=False, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

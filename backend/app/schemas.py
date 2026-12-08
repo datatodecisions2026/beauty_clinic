@@ -1,6 +1,6 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from datetime import date, time, datetime
-from typing import Optional
+from typing import Optional, Literal
 
 
 # --- Auth ---
@@ -115,6 +115,46 @@ class ReviewOut(BaseModel):
     rating: Optional[str]
     date: datetime
     user: UserOut
+
+    class Config:
+        from_attributes = True
+
+
+# --- Marketing ---
+class PromoIn(BaseModel):
+    kind: Literal["promo", "gift", "referral"] = "promo"
+    code: Optional[str] = None  # blank = generated
+    title: str = Field(min_length=1, max_length=80)
+    note: Optional[str] = Field(default=None, max_length=300)
+    discount_type: Optional[Literal["percent", "amount"]] = None
+    discount_value: Optional[float] = Field(default=None, gt=0)
+    # Site path or https link only, so a QR can never carry a javascript: URL
+    target: str = Field(default="/", pattern=r"^(/[^\s]*|https://[^\s]+)$", max_length=300)
+    starts_on: Optional[date] = None
+    ends_on: Optional[date] = None
+    max_uses: Optional[int] = Field(default=None, gt=0)
+
+
+class PromoPatch(BaseModel):
+    active: Optional[bool] = None
+
+
+class PromoOut(BaseModel):
+    id: int
+    kind: str
+    code: str
+    title: str
+    note: Optional[str]
+    discount_type: Optional[str]
+    discount_value: Optional[float]
+    target: str
+    starts_on: Optional[date]
+    ends_on: Optional[date]
+    max_uses: Optional[int]
+    uses: int
+    scans: int
+    active: bool
+    created_at: datetime
 
     class Config:
         from_attributes = True

@@ -13,6 +13,8 @@ import Reviews from "./pages/Reviews"
 import Admin from "./pages/Admin"
 import AssistantLogin from "./pages/AssistantLogin"
 import About from "./pages/About"
+import Marketing from "./pages/Marketing"
+import ScanRedirect from "./pages/ScanRedirect"
 import Preloader from "./components/Preloader"
 import ErrorBoundary from "./components/ErrorBoundary"
 import ClickSpark from "./components/ClickSpark"
@@ -48,6 +50,7 @@ export default function App() {
         <Preloader />
         <Routes>
           <Route path="/assistant" element={<AssistantLogin />} />
+          <Route path="/p/:code" element={<ScanRedirect />} />
           <Route path="*" element={
             <>
               <Navbar />
@@ -61,6 +64,7 @@ export default function App() {
                   <Route path="/bookings" element={<PageWrapper><ProtectedRoute><Bookings /></ProtectedRoute></PageWrapper>} />
                   <Route path="/appointments" element={<PageWrapper><ProtectedRoute><Appointments /></ProtectedRoute></PageWrapper>} />
                   <Route path="/admin" element={<PageWrapper><Admin /></PageWrapper>} />
+                  <Route path="/marketing" element={<PageWrapper><Marketing /></PageWrapper>} />
                 </Routes>
               </main>
             </>
