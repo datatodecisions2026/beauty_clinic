@@ -36,7 +36,7 @@ function StatCard({ icon, label, value, sub, color = "var(--pink)" }) {
 }
 
 // ── Tabs ─────────────────────────────────────────────────────────────────────
-const TABS = ["Appointments", "Services", "Clients", "Reviews"]
+const TABS = ["Appointments", "Services", "Clients", "Reviews", "QR Codes"]
 
 // ─────────────────────────────────────────────────────────────────────────────
 export default function Admin() {
@@ -114,6 +114,7 @@ export default function Admin() {
         {tab === "Services"     && <ServicesTab services={services} loading={loadingSvcs} qc={qc} />}
         {tab === "Clients"      && <ClientsTab clients={clients} loading={loadingClients} />}
         {tab === "Reviews"      && <ReviewsTab reviews={reviews} loading={loadingReviews} qc={qc} />}
+        {tab === "QR Codes"     && <QrTab />}
 
       </div>
     </div>
@@ -537,6 +538,59 @@ function ReviewsTab({ reviews, loading, qc }) {
         </table>
       )}
       {reviews.length === 0 && !loading && <p style={{ padding: 32, textAlign: "center", color: "var(--muted)", fontSize: "0.88rem" }}>No reviews yet.</p>}
+    </div>
+  )
+}
+
+// ── QR Codes Tab ──────────────────────────────────────────────────────────────
+// Static print files in public/qr/ (regenerate only if the domain changes)
+const QR_CODES = [
+  { title: "Branded card", sub: "Opens the website", file: "qr-branded", formats: ["png"] },
+  { title: "Plain — Website", sub: "marynassifchbat.com", file: "qr-plain-website", formats: ["png", "svg"] },
+  { title: "Plain — Booking", sub: "marynassifchbat.com/bookings", file: "qr-plain-booking", formats: ["png", "svg"] },
+]
+
+// Opens the image alone in a new tab and starts the browser's print dialog
+function printQr(file) {
+  const w = window.open("", "_blank")
+  if (!w) return window.open(`/qr/${file}.png`, "_blank") // popup blocked: just show the image
+  w.document.write(`<title>QR code</title><img src="/qr/${file}.png" style="width:8cm;display:block;margin:2cm auto" onload="print()">`)
+  w.document.close()
+}
+
+function QrTab() {
+  return (
+    <div>
+      <div className="admin-stat" style={{ display: "block", marginBottom: 24, fontSize: "0.88rem", lineHeight: 1.7 }}>
+        <div style={{ fontWeight: 700, marginBottom: 6 }}>How to use these on brochures and stickers</div>
+        <ol style={{ paddingLeft: 20, margin: 0 }}>
+          <li><b>Print it yourself:</b> press <b>Print</b> under a code, then choose your printer or "Save as PDF".</li>
+          <li><b>Send it to a print shop or designer:</b> press <b>PNG</b> (or <b>SVG</b> for the plain codes) and send them the file. SVG stays sharp at any size.</li>
+          <li><b>Put it on a brochure yourself:</b> download the PNG and insert it like a photo in Word, Canva or Publisher.</li>
+          <li><b>Size:</b> print the code at least <b>2.5&nbsp;cm wide</b> (stickers) and about <b>4&nbsp;cm</b> on brochures. Scan a test print with a phone before printing many copies.</li>
+        </ol>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 20 }}>
+        {QR_CODES.map(q => (
+          <div key={q.file} className="admin-stat" style={{ flexDirection: "column", alignItems: "stretch", gap: 12 }}>
+            <img src={`/qr/${q.file}.png`} alt={`${q.title} QR code`} style={{ width: "100%", aspectRatio: q.file === "qr-branded" ? "auto" : "1", objectFit: "contain", background: "#fff", borderRadius: 8 }} />
+            <div>
+              <div style={{ fontWeight: 700 }}>{q.title}</div>
+              <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>{q.sub}</div>
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              {q.formats.map(f => (
+                <a key={f} href={`/qr/${q.file}.${f}`} download className="btn-premium" style={{ padding: "8px 16px", fontSize: "0.8rem" }}>
+                  <i className="fas fa-download" /> <span>{f.toUpperCase()}</span>
+                </a>
+              ))}
+              <button type="button" onClick={() => printQr(q.file)} className="btn-premium" style={{ padding: "8px 16px", fontSize: "0.8rem" }}>
+                <i className="fas fa-print" /> <span>Print</span>
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
