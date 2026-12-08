@@ -48,7 +48,8 @@ async function drawCard(p, w, h) {
   g.textAlign = "center"
   const text = (t, y, font, color) => { g.font = font; g.fillStyle = color; g.fillText(t, w / 2, y, w - u * 14) }
 
-  let y = h * 0.1
+  const tall = h / w > 1.6 // Instagram story: push content down and use a bigger QR
+  let y = h * (tall ? 0.18 : 0.1)
   text("Mary Nassif Chbat", y, `italic 700 ${u * 7}px ${SERIF}`, "#1A1519")
   text("B E A U T Y   C L I N I C", y += u * 5, `600 ${u * 2.6}px ${SANS}`, "#A88458")
   text(KINDS[p.kind].badge.toUpperCase(), y += h * 0.07, `700 ${u * 3}px ${SANS}`, "#7B2337")
@@ -57,7 +58,7 @@ async function drawCard(p, w, h) {
   if (offer) text(offer.toUpperCase(), y += u * 13, `900 ${u * 12}px ${SERIF}`, "#7B2337")
   if (p.note && p.kind === "gift") text(`For ${p.note}`, y += u * 7, `italic 400 ${u * 4}px ${SERIF}`, "#1A1519")
 
-  const size = Math.min(w * 0.5, h - y - u * 30)
+  const size = Math.min(w * (tall ? 0.62 : 0.5), h - y - u * 30)
   const qr = document.createElement("canvas")
   await QRCode.toCanvas(qr, promoLink(p.code), { width: size, margin: 1, errorCorrectionLevel: "M", color: { dark: "#1A1519", light: "#F9F6F0" } })
   const qy = y + u * 6
@@ -116,7 +117,7 @@ export default function Marketing() {
           <Stat icon="fa-gift" label="Gift vouchers" value={promos.filter(p => p.kind === "gift").length} color="#7B2337" />
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 20, marginBottom: 36 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))", gap: 20, marginBottom: 36 }}>
           <CreateForm />
           <RedeemBox />
         </div>
@@ -125,7 +126,7 @@ export default function Marketing() {
         {isLoading ? <div className="spinner" /> : promos.length === 0 ? (
           <p style={{ color: "var(--muted)", marginBottom: 36 }}>No codes yet. Create your first offer above.</p>
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20, marginBottom: 40 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(300px, 100%), 1fr))", gap: 20, marginBottom: 40 }}>
             {promos.map(p => <PromoCard key={p.id} p={p} />)}
           </div>
         )}
@@ -135,7 +136,7 @@ export default function Marketing() {
           Everyday codes for brochures and stickers. Print at least 2.5 cm wide and scan a test copy with a phone first.
           Send the SVG to a print shop: it stays sharp at any size.
         </p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 20 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(220px, 100%), 1fr))", gap: 20 }}>
           {STATIC_QR.map(q => (
             <div key={q.file} style={panel}>
               <img src={`/qr/${q.file}.png`} alt={`${q.title} QR code`} style={{ width: "100%", height: 200, objectFit: "contain", background: "#fff", borderRadius: 8 }} />
@@ -208,10 +209,10 @@ function CreateForm() {
           placeholder={{ promo: "Summer glow facial", gift: "Mother's Day gift", referral: "Friends of Rita" }[f.kind]} /></Field>
         <Field label="Discount">
           <div style={{ display: "flex", gap: 6 }}>
-            <select className="form-select" style={{ width: 80 }} value={f.discount_type} onChange={set("discount_type")}>
+            <select className="form-select" style={{ width: 70, flexShrink: 0 }} value={f.discount_type} onChange={set("discount_type")}>
               <option value="percent">%</option><option value="amount">$</option>
             </select>
-            <input className="form-input" type="number" min="0" step="any" value={f.discount_value} onChange={set("discount_value")} placeholder={f.discount_type === "percent" ? "20" : "50"} />
+            <input className="form-input" type="number" min="0" step="any" value={f.discount_value} onChange={set("discount_value")} style={{ minWidth: 0 }} placeholder={f.discount_type === "percent" ? "20" : "50"} />
           </div>
         </Field>
         <Field label="Max uses"><input className="form-input" type="number" min="1" value={f.max_uses} onChange={set("max_uses")} placeholder="No limit" /></Field>
@@ -233,7 +234,7 @@ function CreateForm() {
   )
 }
 
-const grid2 = { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }
+const grid2 = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }
 function Field({ label, full, children }) {
   return <label style={{ gridColumn: full ? "1 / -1" : undefined }}><span className="form-label">{label}</span>{children}</label>
 }
@@ -258,7 +259,7 @@ function RedeemBox() {
         Type the code from their voucher or phone. It checks the dates and uses, then counts one use.
       </p>
       <div style={{ display: "flex", gap: 8 }}>
-        <input className="form-input" required value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="GIFT-AB12CD" />
+        <input className="form-input" required value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="GIFT-AB12CD" style={{ minWidth: 0 }} />
         <button className="btn btn-pink" disabled={redeem.isPending}>Use code</button>
       </div>
       {msg && <p style={{ marginTop: 12, fontSize: "0.88rem", fontWeight: 600, color: msg.ok ? "#065f46" : "#991b1b" }}>
