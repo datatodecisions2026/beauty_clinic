@@ -18,6 +18,8 @@ const TARGETS = [
   ["/reviews", "Reviews page"], ["/about", "About page"],
 ]
 const STATIC_QR = [
+  { title: "Online flyer (links & socials)", sub: "marynassifchbat.com/flyer", file: "qr-branded-flyer", formats: ["png"] },
+  { title: "Online flyer, plain", sub: "marynassifchbat.com/flyer", file: "qr-plain-flyer", formats: ["png", "svg"] },
   { title: "Website", sub: "marynassifchbat.com", file: "qr-plain-website", formats: ["png", "svg"] },
   { title: "Booking page", sub: "marynassifchbat.com/bookings", file: "qr-plain-booking", formats: ["png", "svg"] },
   { title: "Branded card", sub: "Opens the website", file: "qr-branded", formats: ["png"] },
@@ -148,7 +150,7 @@ export default function Marketing() {
                     <i className="fas fa-download" /> {f.toUpperCase()}
                   </a>
                 ))}
-                <button type="button" className="btn btn-sm btn-pink" onClick={() => printImage(`/qr/${q.file}.png`, q.file === "qr-branded" ? 9 : 5)}>
+                <button type="button" className="btn btn-sm btn-pink" onClick={() => printImage(`/qr/${q.file}.png`, q.file.startsWith("qr-branded") ? 9 : 5)}>
                   <i className="fas fa-print" /> Print
                 </button>
               </div>

@@ -15,6 +15,7 @@ import AssistantLogin from "./pages/AssistantLogin"
 import About from "./pages/About"
 import Marketing from "./pages/Marketing"
 import ScanRedirect from "./pages/ScanRedirect"
+import Flyer from "./pages/Flyer"
 import Preloader from "./components/Preloader"
 import ErrorBoundary from "./components/ErrorBoundary"
 import ClickSpark from "./components/ClickSpark"
@@ -51,6 +52,7 @@ export default function App() {
         <Routes>
           <Route path="/assistant" element={<AssistantLogin />} />
           <Route path="/p/:code" element={<ScanRedirect />} />
+          <Route path="/flyer" element={<Flyer />} />
           <Route path="*" element={
             <>
               <Navbar />

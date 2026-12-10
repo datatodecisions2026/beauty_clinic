@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform, useInView, useMotionValue, useSpring }
 import { useQuery } from "@tanstack/react-query"
 import { fadeUp, fadeIn, slideLeft, slideRight, stagger, letterUp, ease } from "../lib/motion"
 import api from "../lib/api"
+import { HOURS } from "../lib/clinic"
 import GoogleReviewsWidget from "../components/GoogleReviewsWidget"
 import DepthCarousel from "../components/DepthCarousel"
 import FloatingParticles from "../components/FloatingParticles"
@@ -147,11 +148,6 @@ const SERVICES = [
   { title: "Full Makeup", img: "/img/makeup1.jpg", desc: "A full spectrum of makeup services, bridal, regular, and artistic, tailored to your personal style." },
 ]
 
-const HOURS = [
-  ["Saturday","08:30 am - 6:00 pm"],["Sunday","08:30 am - 12:00 pm"],
-  ["Monday","Closed"],["Tuesday","08:30 am - 6:00 pm"],
-  ["Wednesday","Closed"],["Thursday","08:30 am - 6:00 pm"],["Friday","08:30 am - 6:00 pm"],
-]
 
 
 function CountUp({ target, suffix = "" }) {
